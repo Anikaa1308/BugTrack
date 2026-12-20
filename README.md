@@ -475,22 +475,31 @@ Potential improvements include:
 Screenshots of the working application will be added here to demonstrate its main features.
 
 ### Dashboard
-`Add dashboard screenshot here`
+![BugTrack Dashboard](screenshots/dashboard.jpeg)
 
 ### List View
-`Add list view screenshot here`
+![BugTrack List View](screenshots/list-view.jpeg)
 
 ### Kanban Board
-`Add board view screenshot here`
+![BugTrack Board View](screenshots/board-view.jpeg)
 
 ### Issue Details and Editing
-`Add issue details popup screenshot here`
+![Edit Issue](screenshots/edit-issue.jpeg)
 
-### API Testing – Thunder Client
-`Add Thunder Client request and response screenshots here`
+### Search and Filters
+![Issue Filters](screenshots/filter.jpeg)
 
-**Application Demo:** Add a link to a short application walkthrough if available.
+### API Testing with Thunder Client
+![Thunder Client API Testing](screenshots/thunder-client.jpeg)
 
+### AI-Assisted Development – CodeZero
+![CodeZero](screenshots/CodeZero.jpeg)
+
+## Application Demo
+
+Watch the BugTrack walkthrough demonstrating the application's dashboard, issue creation and editing, search and filtering, List View, Kanban Board, and issue management functionality.
+
+[▶ Watch BugTrack Demo](https://drive.google.com/file/d/1DwXusgu2d1YzzQypZqIBCNC6ZkjdeZW7/view?usp=sharing)
 ---
 
 ## 13. Repository
