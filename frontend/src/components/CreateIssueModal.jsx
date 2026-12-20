@@ -1,14 +1,6 @@
 import { useState } from 'react';
 import './CreateIssueModal.css';
 
-const INITIAL_FORM = {
-  title: '',
-  description: '',
-  priority: 'Medium',
-  category: 'Bug',
-  status: 'Open',
-};
-
 export function CreateIssueModal({
   onClose,
   onIssueSaved,
