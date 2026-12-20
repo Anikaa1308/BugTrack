@@ -1,3 +1,5 @@
+
+/* Modal background */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -5,38 +7,51 @@
   align-items: center;
   justify-content: center;
   padding: 20px;
-  background: rgba(5, 7, 12, 0.7);
+  background: rgba(5, 7, 12, 0.75);
   backdrop-filter: blur(4px);
   z-index: 1000;
+  overflow-y: auto;
 }
 
-.issue-modal {
+/* Main modal */
+.modal {
   width: 100%;
-  max-width: 500px;
-  max-height: 90vh;
+  max-width: 520px;
+  max-height: calc(100vh - 40px);
   overflow-y: auto;
-  padding: var(--space-6);
   background: var(--bg-card);
   color: var(--text-secondary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
+  padding: 24px;
+  box-sizing: border-box;
 }
 
+/* Header */
 .modal-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: var(--space-5);
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 22px;
 }
 
 .modal-header h2 {
+  margin: 0 0 6px;
   font-size: 18px;
   font-weight: 650;
   color: var(--text-primary);
 }
 
-.modal-header button {
+.modal-header p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.modal-close {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border: 0;
@@ -44,78 +59,131 @@
   background: transparent;
   color: var(--text-tertiary);
   font-size: 22px;
-  line-height: 1;
+  cursor: pointer;
 }
 
-.modal-header button:hover {
+.modal-close:hover {
   background: var(--bg-tertiary);
   color: var(--text-primary);
 }
 
-.issue-modal form {
+/* Form */
+.modal form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: 0;
 }
 
-.issue-modal label {
-  margin-top: var(--space-2);
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.modal-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
 }
 
-.issue-modal input,
-.issue-modal textarea,
-.issue-modal select {
+/* Inputs */
+.modal input,
+.modal textarea,
+.modal select {
+  display: block;
   width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 10px 12px;
   color: var(--text-primary);
   background: var(--bg-tertiary);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   font: inherit;
-  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
-.issue-modal input::placeholder,
-.issue-modal textarea::placeholder {
+.modal input:focus,
+.modal textarea:focus,
+.modal select:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(124, 131, 240, 0.18);
+}
+
+.modal input::placeholder,
+.modal textarea::placeholder {
   color: var(--text-muted);
 }
 
-.issue-modal input:focus,
-.issue-modal textarea:focus,
-.issue-modal select:focus {
-  outline: none;
-  border-color: var(--brand-primary);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.18);
-}
-
-.issue-modal textarea {
-  min-height: 100px;
+.modal textarea {
+  min-height: 110px;
   resize: vertical;
+  line-height: 1.5;
 }
 
-.modal-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
+/* Priority and category side by side */
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
 }
 
-.modal-actions button:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
+/* Error message */
 .form-error {
-  margin: var(--space-1) 0 0;
-  padding: 8px 12px;
+  padding: 10px 12px;
   font-size: 13px;
   color: var(--danger);
   background: rgba(248, 113, 113, 0.1);
   border: 1px solid rgba(248, 113, 113, 0.25);
   border-radius: var(--radius-sm);
+}
+
+/* Footer buttons */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.modal-footer button {
+  flex-shrink: 0;
+}
+
+.modal-footer button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mobile layout */
+@media (max-width: 520px) {
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .modal {
+    padding: 18px;
+    max-height: calc(100vh - 24px);
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-footer {
+    flex-wrap: wrap;
+  }
+
+  .modal-footer button {
+    flex: 1;
+  }
 }

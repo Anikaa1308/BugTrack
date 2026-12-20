@@ -1,34 +1,57 @@
+# BugTrack — Issue Tracking System
 
-# BugTrack – Issue Tracking System
+A full-stack MERN application for managing, tracking, and organizing software issues through an interactive dashboard.
 
-BugTrack is a full-stack issue tracking application built using the MERN stack. It allows users to create, view, update, search, and delete issues through a simple and responsive dashboard.
+BugTrack provides a centralized workspace to create, update, monitor, and manage issues with different priorities, categories, and statuses.
 
 ## Features
 
-- **Dashboard:** View all reported issues in one place.
-- **Issue Management:** Create, edit, view, and delete issues.
-- **Priority Management:** Categorize issues as Low, Medium, or High.
-- **Status Tracking:** Track issues as Open, In Progress, or Resolved.
-- **Issue Categories:** Organize issues into Bug, Feature, and Improvement.
-- **Search:** Search issues by title, description, category, priority, and status.
-- **Summary Cards:** View total, open, in-progress, and resolved issue counts.
-- **Database Persistence:** Store issue records in MongoDB Atlas.
+### Dashboard
+- Overview dashboard with issue summary cards and status counts.
+- Sidebar navigation for Overview, All Issues, Active, Backlog, and Done.
+- Search issues by title, description, category, priority, or status.
 
-## Tech Stack
+### Issue Management
+- Create, edit, view, and delete issues.
+- Detailed issue popup displaying issue number, title, description, category, priority, status, creation time, and last updated time.
+- Edit issue details directly through the detailed popup.
+- Persistent issue data stored in MongoDB Atlas.
 
-### Frontend
+### List View
+- Centralized issue list with priority, status, category, and creation information.
+- Update priority and status directly from the list.
+- Quick edit and delete actions.
+- Click an issue to view its complete details.
+
+### Board View
+- Kanban-style board with three columns:
+  - Open
+  - In Progress
+  - Resolved
+- Drag and drop issues between status columns.
+- Create issues directly within individual status columns.
+- Quick edit, delete, and detailed issue viewing.
+
+### Filtering
+- Filter issues by priority.
+- Filter issues by category.
+- Clear filters to restore the full issue list.
+
+## Technology Stack
+
+**Frontend**
 - React.js
 - Vite
 - JavaScript
 - HTML5
 - CSS3
 
-### Backend
+**Backend**
 - Node.js
 - Express.js
 - REST API
 
-### Database
+**Database**
 - MongoDB Atlas
 - Mongoose
 
@@ -36,6 +59,7 @@ BugTrack is a full-stack issue tracking application built using the MERN stack. 
 
 ```text
 BugTrack/
+│
 ├── backend/
 │   ├── config/
 │   │   └── db.js
@@ -45,50 +69,46 @@ BugTrack/
 │   │   └── issueRoutes.js
 │   ├── server.js
 │   ├── test-issue.js
-│   └── package.json
+│   └── .env.example
 │
 ├── frontend/
 │   ├── src/
 │   │   ├── components/
 │   │   ├── pages/
+│   │   ├── utils.jsx
 │   │   ├── App.jsx
 │   │   └── index.css
-│   └── package.json
+│   ├── package.json
+│   └── vite.config.js
 │
 ├── .gitignore
 └── README.md
 ```
 
-## Installation and Setup
+## Getting Started
 
-### Prerequisites
-
-- Node.js
-- npm
-- MongoDB Atlas account
-
-### 1. Clone the Repository
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Anikaa1308/BugTrack.git
 cd BugTrack
 ```
 
-### 2. Backend Setup
+### 2. Set up the backend
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder:
+Create a `.env` file inside the backend directory:
 
 ```env
 PORT=5001
 MONGO_URI=your_mongodb_connection_string
 ```
 
-Replace the MongoDB connection string with your own MongoDB Atlas URI.
+Replace the placeholder with your MongoDB Atlas connection string.
 
 Start the backend:
 
@@ -100,9 +120,9 @@ The backend runs at:
 
 `http://localhost:5001`
 
-### 3. Frontend Setup
+### 3. Set up the frontend
 
-Open another terminal:
+Open a second terminal:
 
 ```bash
 cd BugTrack/frontend
@@ -113,6 +133,8 @@ npm run dev
 The frontend runs at:
 
 `http://localhost:5173`
+
+Open the frontend URL in your browser.
 
 ## API Endpoints
 
@@ -132,37 +154,30 @@ Each issue contains:
 
 | Field | Description |
 |---|---|
-| title | Issue title |
-| description | Issue details |
-| category | Bug, Feature, or Improvement |
-| priority | Low, Medium, or High |
-| status | Open, In Progress, or Resolved |
-| createdAt | Creation timestamp |
-| updatedAt | Last update timestamp |
+| Title | Issue title |
+| Description | Detailed issue description |
+| Priority | Low, Medium, High |
+| Category | Bug, Feature, Improvement |
+| Status | Open, In Progress, Resolved |
+| Created At | Issue creation timestamp |
+| Updated At | Last modification timestamp |
 
 ## Testing
 
-The backend includes a model test file:
-
-```bash
-cd backend
-node test-issue.js
-```
-
-CRUD API operations can also be tested using Thunder Client or Postman.
+The application supports testing through:
+- Browser-based frontend interactions.
+- REST API requests using Postman or Thunder Client.
+- Backend issue model tests.
 
 ## Future Enhancements
 
 - User authentication and role-based access.
-- Issue assignment to team members.
-- Comments and activity history.
-- Advanced filtering and sorting.
-- Notifications for issue updates.
+- Team collaboration and issue assignment.
+- Notifications and activity tracking.
+- Advanced reporting and analytics.
 
-## Author
+---
 
-**Anika Gupta**
+**Developed by Anika Gupta**
 
-AI & Data Science Student
-
-GitHub: [Anikaa1308](https://github.com/Anikaa1308)
+GitHub: https://github.com/Anikaa1308

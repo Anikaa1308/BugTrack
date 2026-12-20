@@ -1,138 +1,224 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import './CreateIssueModal.css';
 
-/**
- * IssueModal - Unified modal for creating and editing issues
- * 
- * Props:
- *   - onClose: callback to close the modal
- *   - onIssueSaved: callback when issue is created/updated
- *   - issue: issue object to edit (if editing), undefined for create
- *   - isEditing: boolean, true when editing an existing issue
- */
-export function CreateIssueModal({ onClose, onIssueSaved, issue, isEditing = false }) {
-  const [form, setForm] = useState({
-    title: '',
-    description: '',
-    priority: 'Medium',
-    category: 'Bug',
-    status: 'Open',
-  });
+const INITIAL_FORM = {
+  title: '',
+  description: '',
+  priority: 'Medium',
+  category: 'Bug',
+  status: 'Open',
+};
+
+export function CreateIssueModal({
+  onClose,
+  onIssueSaved,
+  issue,
+  isEditing,
+}) {
+  const [form, setForm] = useState(() => ({
+    title: issue?.title || '',
+    description: issue?.description || '',
+    priority: issue?.priority || 'Medium',
+    category: issue?.category || 'Bug',
+    status: issue?.status || 'Open',
+  }));
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Pre-fill form when editing
-  useEffect(() => {
-    if (issue) {
-      setForm({
-        title: issue.title || '',
-        description: issue.description || '',
-        priority: issue.priority || 'Medium',
-        category: issue.category || 'Bug',
-        status: issue.status || 'Open',
-      });
-    } else {
-      // Reset to defaults for create
-      setForm({
-        title: '',
-        description: '',
-        priority: 'Medium',
-        category: 'Bug',
-        status: 'Open',
-      });
-    }
-    setError('');
-  }, [issue, isEditing]);
+  const handleChange = (event) => {
+    const { name, value } = event.target;
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    setForm((current) => ({
+      ...current,
+      [name]: value,
+    }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setLoading(true);
+  const handleSubmit = async (event) => {
+    event.preventDefault();
     setError('');
 
+    if (!form.title.trim()) {
+      setError('Please enter an issue title.');
+      return;
+    }
+
+    if (!form.description.trim()) {
+      setError('Please enter an issue description.');
+      return;
+    }
+
+    setLoading(true);
+
     try {
-      const url = isEditing ? `/api/issues/${issue._id || issue.id}` : '/api/issues';
-      const method = isEditing ? 'PUT' : 'POST';
+      const url = isEditing
+        ? `/api/issues/${issue._id || issue.id}`
+        : '/api/issues';
 
       const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        method: isEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...form,
+          title: form.title.trim(),
+          description: form.description.trim(),
+        }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || `Could not ${isEditing ? 'update' : 'create'} issue`);
+        throw new Error(
+          data.message || data.error || 'Unable to save issue.'
+        );
       }
 
-      onIssueSaved(data.issue || data, isEditing);
+      const savedIssue = data.issue || data;
+
+      onIssueSaved(savedIssue, isEditing);
       onClose();
-    } catch (err) {
-      setError(err.message);
+    } catch (saveError) {
+      setError(saveError.message || 'Something went wrong.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="modal-backdrop" onClick={onClose}>
-      <div className="issue-modal" onClick={(e) => e.stopPropagation()}>
+    <div
+      className="modal-backdrop"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        className="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
         <div className="modal-header">
-          <h2>{isEditing ? 'Edit Issue' : 'Create Issue'}</h2>
-          <button type="button" onClick={onClose} aria-label="Close">×</button>
+          <div>
+            <h2 id="modal-title">
+              {isEditing ? 'Edit issue' : 'Create issue'}
+            </h2>
+            <p>
+              {isEditing
+                ? 'Update the issue details below.'
+                : 'Add a new issue to your project.'}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className="modal-close"
+            onClick={onClose}
+            aria-label="Close modal"
+          >
+            ×
+          </button>
         </div>
 
         <form onSubmit={handleSubmit}>
-          <label>Title</label>
-          <input
-            name="title"
-            value={form.title}
-            onChange={handleChange}
-            placeholder="Enter issue title"
-            required
-          />
+          <div className="modal-body">
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
 
-          <label>Description</label>
-          <textarea
-            name="description"
-            value={form.description}
-            onChange={handleChange}
-            placeholder="Describe the issue"
-            required
-          />
+            <label>
+              Issue title *
+              <input
+                type="text"
+                name="title"
+                value={form.title}
+                onChange={handleChange}
+                placeholder="Enter issue title"
+                maxLength={150}
+                required
+              />
+            </label>
 
-          <label>Priority</label>
-          <select name="priority" value={form.priority} onChange={handleChange}>
-            <option>Low</option>
-            <option>Medium</option>
-            <option>High</option>
-          </select>
+            <label>
+              Description *
+              <textarea
+                name="description"
+                value={form.description}
+                onChange={handleChange}
+                placeholder="Describe the issue..."
+                rows={4}
+                required
+              />
+            </label>
 
-          <label>Category</label>
-          <select name="category" value={form.category} onChange={handleChange}>
-            <option>Bug</option>
-            <option>Feature</option>
-            <option>Improvement</option>
-          </select>
+            <div className="form-row">
+              <label>
+                Priority
+                <select
+                  name="priority"
+                  value={form.priority}
+                  onChange={handleChange}
+                >
+                  <option value="Low">Low</option>
+                  <option value="Medium">Medium</option>
+                  <option value="High">High</option>
+                </select>
+              </label>
 
-          <label>Status</label>
-          <select name="status" value={form.status} onChange={handleChange}>
-            <option>Open</option>
-            <option>In Progress</option>
-            <option>Resolved</option>
-          </select>
+              <label>
+                Category
+                <select
+                  name="category"
+                  value={form.category}
+                  onChange={handleChange}
+                >
+                  <option value="Bug">Bug</option>
+                  <option value="Feature">Feature</option>
+                  <option value="Improvement">Improvement</option>
+                </select>
+              </label>
+            </div>
 
-          {error && <p className="form-error">{error}</p>}
+            <label>
+              Status
+              <select
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+              >
+                <option value="Open">Open</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Resolved">Resolved</option>
+              </select>
+            </label>
+          </div>
 
-          <div className="modal-actions">
-            <button type="button" className="btn btn-secondary" onClick={onClose}>Cancel</button>
-            <button type="submit" className="btn btn-primary" disabled={loading}>
-              {loading ? 'Saving...' : (isEditing ? 'Save Changes' : 'Create Issue')}
+          <div className="modal-footer">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+            >
+              {loading
+                ? 'Saving...'
+                : isEditing
+                  ? 'Save changes'
+                  : 'Create issue'}
             </button>
           </div>
         </form>

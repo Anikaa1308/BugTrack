@@ -1,61 +1,111 @@
+
 import { useState } from 'react';
-import './Sidebar.css';
+import { StatusIcon } from '../utils.jsx';
 
-/**
- * Sidebar - Navigation sidebar with BugTrack branding and links
- * 
- * Props:
- *   - activePage: current active page ('dashboard' | 'issues')
- *   - onNavigate: callback when navigation item is clicked
- *   - mobileOpen: whether the off-canvas sidebar is open on small screens
- */
-export function Sidebar({ activePage, onNavigate, mobileOpen = false }) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export function Sidebar({
+  activePage,
+  onNavigate,
+  counts = {},
+  mobileOpen
+}) {
+  const [collapsed, setCollapsed] = useState(false);
 
-  const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: '📊' },
-    { id: 'issues', label: 'All Issues', icon: '📋' },
-  ];
+  const Item = ({ id, label, icon, count }) => (
+    <li>
+      <button
+        className={`nav-item ${activePage === id ? 'active' : ''}`}
+        onClick={() => onNavigate(id)}
+        title={label}
+        aria-current={activePage === id ? 'page' : undefined}
+      >
+        <span className="nav-icon">{icon}</span>
+
+        {!collapsed && (
+          <>
+            <span className="nav-label">{label}</span>
+            {count != null && (
+              <span className="nav-count">{count}</span>
+            )}
+          </>
+        )}
+      </button>
+    </li>
+  );
+
+  const grid = (
+    <svg width="14" height="14" viewBox="0 0 14 14"
+      fill="none" stroke="currentColor" strokeWidth="1.4">
+      <rect x="1.5" y="1.5" width="4.5" height="4.5" rx="1" />
+      <rect x="8" y="1.5" width="4.5" height="4.5" rx="1" />
+      <rect x="1.5" y="8" width="4.5" height="4.5" rx="1" />
+      <rect x="8" y="8" width="4.5" height="4.5" rx="1" />
+    </svg>
+  );
+
+  const list = (
+    <svg width="14" height="14" viewBox="0 0 14 14"
+      fill="none" stroke="currentColor" strokeWidth="1.4"
+      strokeLinecap="round">
+      <path d="M2 3.5h10M2 7h10M2 10.5h6" />
+    </svg>
+  );
 
   return (
-    <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${mobileOpen ? 'mobile-open' : ''}`} role="navigation" aria-label="Main navigation">
+    <aside
+      className={`sidebar ${collapsed ? 'collapsed' : ''} ${
+        mobileOpen ? 'mobile-open' : ''
+      }`}
+      aria-label="Main navigation"
+    >
       <div className="sidebar-header">
-        {!isCollapsed && (
-          <div className="brand">
-            <span className="brand-icon" aria-hidden="true">🐛</span>
-            <span className="brand-text">BugTrack</span>
-          </div>
-        )}
+        <div className="brand">
+          {!collapsed && <span className="brand-text">BugTrack</span>}
+        </div>
+
         <button
-          className="collapse-toggle"
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!isCollapsed}
+          className="icon-btn"
+          onClick={() => setCollapsed(!collapsed)}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
-          {isCollapsed ? '→' : '←'}
+          {collapsed ? '»' : '«'}
         </button>
       </div>
 
       <nav className="sidebar-nav">
-        <ul role="list" aria-label="Navigation">
-          {navItems.map((item) => (
-            <li key={item.id}>
-              <button
-                className={`nav-item ${activePage === item.id ? 'active' : ''}`}
-                onClick={() => onNavigate(item.id)}
-                aria-current={activePage === item.id ? 'page' : undefined}
-              >
-                <span className="nav-icon" aria-hidden="true">{item.icon}</span>
-                {!isCollapsed && <span className="nav-label">{item.label}</span>}
-              </button>
-            </li>
-          ))}
+        <ul>
+          <Item id="dashboard" label="Overview" icon={grid} />
+          <Item id="issues" label="All issues" icon={list} count={counts.total} />
+        </ul>
+
+        {!collapsed && <p className="nav-section">Views</p>}
+
+        <ul>
+          <Item
+            id="active"
+            label="Active"
+            icon={<StatusIcon s="In Progress" />}
+            count={counts['In Progress']}
+          />
+
+          <Item
+            id="backlog"
+            label="Backlog"
+            icon={<StatusIcon s="Open" />}
+            count={counts.Open}
+          />
+
+          <Item
+            id="done"
+            label="Done"
+            icon={<StatusIcon s="Resolved" />}
+            count={counts.Resolved}
+          />
         </ul>
       </nav>
 
-      {!isCollapsed && (
+      {!collapsed && (
         <div className="sidebar-footer">
-          <p className="version">v1.0.0</p>
+          Press <kbd>/</kbd> to search
         </div>
       )}
     </aside>
