@@ -1,96 +1,136 @@
-// backend/test-issue.js
+
 const Issue = require('./models/Issue');
 
-async function runTests() {
-  console.log('🧪 Running Issue schema validation tests...\n');
-
-  // 1. A valid issue document can be created.
-  const validIssue = new Issue({
-    title: 'Valid Issue Title',
-    description: 'This is a complete issue description.',
-    priority: 'High',
-    category: 'Feature',
-    status: 'In Progress',
-  });
-
+async function runTest(name, testFunction) {
   try {
-    await validIssue.validate();
-    console.log('✅ Test 1 passed: Valid issue created and validates successfully.');
-  } catch (err) {
-    console.error('❌ Test 1 failed:', err.message);
-  }
-
-  // 2. Default priority, category and status values are applied when omitted.
-  const defaults = new Issue({
-    title: 'Default Values Test',
-    description: 'Only required fields provided.',
-  });
-
-  try {
-    await defaults.validate();
-    console.log('✅ Test 2 passed: Defaults applied correctly.');
-    console.log(`   - priority: ${defaults.priority} (expected: Medium)`);
-    console.log(`   - category: ${defaults.category} (expected: Bug)`);
-    console.log(`   - status: ${defaults.status} (expected: Open)`);
-
-    // Verify actual values match expectations
-    const expected = {
-      priority: 'Medium',
-      category: 'Bug',
-      status: 'Open',
-    };
-    const mismatches = Object.entries(expected).filter(([key, value]) => defaults[key] !== value);
-    if (mismatches.length > 0) {
-      console.error('❌ Test 2 failed: Default values do not match expected defaults.');
-      mismatches.forEach(([key, value]) => console.error(`     ${key}: expected ${value}, got ${defaults[key]}`));
-    }
-  } catch (err) {
-    console.error('❌ Test 2 failed:', err.message);
-  }
-
-  // 3. Missing title triggers a validation error.
-  const missingTitle = new Issue({
-    description: 'Description without title',
-  });
-
-  try {
-    await missingTitle.validate();
-    console.error('❌ Test 3 failed: Should have rejected missing title.');
-  } catch (err) {
-    console.log('✅ Test 3 passed: Missing title correctly rejected.');
-    console.log(`   Validation error message: ${err.message}`);
-  }
-
-  // 4. Missing description triggers a validation error.
-  const missingDesc = new Issue({
-    title: 'Title only',
-  });
-
-  try {
-    await missingDesc.validate();
-    console.error('❌ Test 4 failed: Should have rejected missing description.');
-  } catch (err) {
-    console.log('✅ Test 4 passed: Missing description correctly rejected.');
-    console.log(`   Validation error message: ${err.message}`);
-  }
-
-  // 5. An invalid priority value triggers a validation error.
-  const invalidPriority = new Issue({
-    title: 'Invalid Priority',
-    description: 'Description with bad priority',
-    priority: 'VeryHigh', // Not in enum: Low, Medium, High
-  });
-
-  try {
-    await invalidPriority.validate();
-    console.error('❌ Test 5 failed: Should have rejected invalid priority.');
-  } catch (err) {
-    console.log('✅ Test 5 passed: Invalid priority correctly rejected.');
-    console.log(`   Validation error message: ${err.message}`);
+    await testFunction();
+    console.log(`PASS: ${name}`);
+    return true;
+  } catch (error) {
+    console.error(`FAIL: ${name}`);
+    console.error(`     ${error.message}`);
+    return false;
   }
 }
 
-// Run the tests
-runTests().catch(err => {
-  console.error('❌ Unexpected error while running tests:', err);
+async function runTests() {
+  console.log('\nRunning BugTrack Issue Model Tests...\n');
+
+  let passed = 0;
+  let failed = 0;
+
+  const tests = [
+    {
+      name: 'Valid issue passes validation',
+      run: async () => {
+        const issue = new Issue({
+          title: 'Valid Issue',
+          description: 'This is a valid issue description.',
+          priority: 'High',
+          category: 'Feature',
+          status: 'In Progress',
+        });
+
+        await issue.validate();
+      },
+    },
+    {
+      name: 'Default values are assigned correctly',
+      run: async () => {
+        const issue = new Issue({
+          title: 'Default Values Test',
+          description: 'Testing default values.',
+        });
+
+        await issue.validate();
+
+        if (
+          issue.priority !== 'Medium' ||
+          issue.category !== 'Bug' ||
+          issue.status !== 'Open'
+        ) {
+          throw new Error('Incorrect default values assigned.');
+        }
+      },
+    },
+    {
+      name: 'Missing title is rejected',
+      run: async () => {
+        const issue = new Issue({
+          description: 'Description without title.',
+        });
+
+        await issue.validate().then(
+          () => {
+            throw new Error('Expected title validation to fail.');
+          },
+          (error) => {
+            if (!error.errors?.title) throw error;
+          }
+        );
+      },
+    },
+    {
+      name: 'Missing description is rejected',
+      run: async () => {
+        const issue = new Issue({
+          title: 'Title without description',
+        });
+
+        await issue.validate().then(
+          () => {
+            throw new Error('Expected description validation to fail.');
+          },
+          (error) => {
+            if (!error.errors?.description) throw error;
+          }
+        );
+      },
+    },
+    {
+      name: 'Invalid priority is rejected',
+      run: async () => {
+        const issue = new Issue({
+          title: 'Invalid Priority',
+          description: 'Testing invalid priority.',
+          priority: 'VeryHigh',
+        });
+
+        await issue.validate().then(
+          () => {
+            throw new Error('Expected priority validation to fail.');
+          },
+          (error) => {
+            if (!error.errors?.priority) throw error;
+          }
+        );
+      },
+    },
+  ];
+
+  for (const test of tests) {
+    const success = await runTest(test.name, test.run);
+
+    if (success) {
+      passed++;
+    } else {
+      failed++;
+    }
+  }
+
+  console.log('\n------------------------------');
+  console.log(`Tests passed: ${passed}`);
+  console.log(`Tests failed: ${failed}`);
+  console.log('------------------------------\n');
+
+  if (failed > 0) {
+    process.exitCode = 1;
+  } else {
+    console.log('All tests passed!');
+  }
+}
+
+runTests().catch((error) => {
+  console.error('Unexpected test error:', error);
+  process.exitCode = 1;
 });
